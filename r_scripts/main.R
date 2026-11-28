@@ -387,7 +387,7 @@ datos <- data.frame(df_empresas$Financiacion, df_empresas$Rondas_De_Financiacion
   
   datos <- data.frame(df_empresas$Madurez_Financiera, df_empresas$Fundador_En_Serie, df_empresas$Fundador_Edad, df_empresas$Fundador_Estudios) 
 
-  names(datos) <- c("Madurez financiera", "Fundador en serie", "Edad de fundadores", "Estudios de fundadores")
+  names(datos) <- c("Madurez financiera", "Algún fundador en serie", "Edad del fundador más mayor", "Estudios de fundadores")
 
     # chi cuadrada
   realizar_chicuadrada(datos[1],datos[2]) 
@@ -404,6 +404,7 @@ datos <- data.frame(df_empresas$Financiacion, df_empresas$Rondas_De_Financiacion
   
 #  realizar_MCA(datos, "Relación entre madurez financiera \ny características de fundadores")
   
+  # MCA
   
   datos <- data.frame(df_empresas$Madurez_Financiera, df_empresas$Fundador_En_Serie) 
   names(datos) <- c("Madurez financiera", "Fundadores en serie")
@@ -422,10 +423,11 @@ datos <- data.frame(df_empresas$Financiacion, df_empresas$Rondas_De_Financiacion
 # Logica = Las empresas adquiridas tienen mejor financiacion. Si contratamos mas gente, mas chance de ser adquiridos?
   
   datos <- data.frame(df_empresas$Empleados, df_empresas$Fue_Adquirido) 
-  
+
   
   # t-test/whitney
   analisis_comparativo(datos[[1]], datos[[2]])
+  datos
   # box plot
   plot_box(datos[[2]], datos[[1]], 
            "Boxplot: Cantidad empleados vs. Fue adquirido", "Fue adquirido", "Nº empleados", colores2, FALSE)
@@ -448,11 +450,40 @@ datos <- data.frame(df_empresas$Financiacion, df_empresas$Rondas_De_Financiacion
   #chi cuadrada
   realizar_chicuadrada(datos[1],datos[2])
   
+  lista1 <- sort(unique(df_empresas$CA))
+  lista2 <- c(-0.75, -0.75, -0.53, -0.53, 0.34, -1.21, -0.53, 1.13, -0.09)
+  plot_mapa_valores(lista1, lista2,"Asociación adquisición - comunidad autónoma" ,"Coeficiente\nestandarizado\nde Pearson")
+  
   # mapa geografico
   proporciones <- plot_heatmapNominal(df_empresas$CA, df_empresas$Fue_Adquirido, rev(colores5), "Correlación entre madurez empresarial y ser adquirido", "Madurez empresarial", "Fue adquirido") 
-  proporciones <- proporciones[10:18, ]
+  
+  
+  proporciones <- proporciones %>%
+    select(col1, col2, frecuencia) %>%
+    pivot_wider(
+      names_from = col2,
+      values_from = frecuencia,
+      values_fill = 0
+    ) %>%
+    mutate(
+      frecuencia_total = SI + NO,
+      porcentaje_SI = ifelse(
+        frecuencia_total > 0,
+        SI / frecuencia_total * 100,
+        NA_real_
+      )
+    ) %>%
+    select(
+      comunidad = col1,
+      frecuencia_total,
+      frecuencia_SI = SI,
+      porcentaje_SI
+    )
+  
 
-  plot_mapa_proporciones(proporciones$col1, proporciones$porcentaje, "Proporción de start-ups adquiridas por comunidad autónoma", "Porcentaje\nadquiridas")
+  proporciones
+
+  plot_mapa_proporciones(proporciones$comunidad, proporciones$frecuencia_SI, proporciones$frecuencia_total, proporciones$porcentaje_SI, "Proporción de start-ups adquiridas por comunidad autónoma", "Porcentaje\nadquiridas")
   plot_pie(df_empresas$Fue_Adquirido, "Adquirida", colores2, "Adquisición de empresas") 
   
   
@@ -477,20 +508,54 @@ datos <- data.frame(df_empresas$Financiacion, df_empresas$Rondas_De_Financiacion
   
 
 # H9: Existen diferencias en la financiación entre comunidades autónomas o sectores.
-
-datos <- data.frame(df_empresas$Financiacion, df_empresas$CA, df_empresas$Industria_Secundaria) 
-names(datos) <- c("Financiacion", "CA", "Industria_Secundaria")
+datos <- data.frame(df_empresas$Financiacion, df_empresas$CA) 
+names(datos) <- c("Financiacion", "CA")
 datos$CA <- ifelse(
   datos$CA %in% c("MADRID", "CATALUÑA", "EUSKADI", "VALENCIA"),
   as.character(datos$CA),
   "Otros"
 )
+datos <- datos %>%
+  filter(CA != "Otros")
 
+analisis_comparativo(datos$Financiacion, datos$CA)
+
+
+
+datos <- datos[-(1:3),]
+
+plot_box(datos$CA, datos$Financiacion, 
+         "Boxplot: Financiación vs. Madurez Empresarial\n(Filtrado por Madurez Financiera <= Series B) ", "Madurez empresarial", "Financiación total (€)", colores5, TRUE)
+
+
+datos <- data.frame(df_empresas$Financiacion, df_empresas$Industria_Secundaria) 
+names(datos) <- c("Financiacion", "Industria_Secundaria")
+datos
+datos$Industria_Secundaria <- ifelse(
+  datos$Industria_Secundaria %in% c("FINTECH", "HEALTH", "MARKETING", "MEDIA", "TRANSP."),
+  as.character(datos$Industria_Secundaria),
+  "Otros"
+)
+
+datos <- datos %>%
+  filter(Industria_Secundaria != "Otros")
+
+datos <- datos %>%
+  mutate(Industria_Secundaria = case_when(
+    Industria_Secundaria == "FINTECH" ~ "FINANZAS",
+    Industria_Secundaria == "HEALTH" ~ "SALUD",
+    Industria_Secundaria == "MEDIA" ~ "MEDIOS DE\nCOMUNICACION",
+
+    TRUE ~ as.character(Industria_Secundaria)
+  ))
+
+datos
   # KURKAL / ANOVA
-  analisis_comparativo(df_empresas$Financiacion, df_empresas$CA)
-  analisis_comparativo(df_empresas$Financiacion, df_empresas$Industria_Secundaria)
+analisis_comparativo(datos$Financiacion, datos$Industria_Secundaria)
+plot_box(datos$Industria_Secundaria, datos$Financiacion, 
+         "Boxplot: Financiación vs. Sector ", "Sector", "Financiación total (€)", colores5, TRUE)
 
-  analisis_comparativo(datos$Financiacion, datos$CA)
+
 
   # regresion lineal
   

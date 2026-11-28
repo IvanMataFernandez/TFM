@@ -70,9 +70,71 @@ plot_mapa <- function(columna_ccaa, titulo, leyenda) {
     )
   
 }
+plot_mapa_valores <- function(columna_ccaa, valores, titulo, leyenda) {
+  
+  ### Mapa de España
+  ccaa <- mapSpain::esp_get_ccaa()
+  
+  ccaa_en_libreria <- unique(ccaa$ine.ccaa.name)
+  
+  ccaa_comunes <- c(
+    "ANDALUCIA", "ARAGON", "ASTURIAS", "BALEARES",
+    "CANARIAS", "CANTABRIA", "CASTILLA_Y_LEON",
+    "CASTILLA_LA_MANCHA", "CATALUÑA", "VALENCIA",
+    "EXTREMADURA", "GALICIA", "MADRID", "MURCIA",
+    "NAVARRA", "EUSKADI", "RIOJA", "CEUTA", "MELILLA"
+  )
+  
+  lista <- ccaa_en_libreria[match(columna_ccaa, ccaa_comunes)]
+  
+  ### Crear dataframe con los coeficientes
+  coeficientes <- data.frame(
+    comunidad = lista,
+    coeficiente = valores
+  )
+  
+  print(coeficientes)
+  
+  ### Unir los valores con las geometrías
+  mapa <- ccaa %>%
+    left_join(coeficientes, by = c("ine.ccaa.name" = "comunidad"))
+  
+  ### Determinar límites simétricos respecto a cero
+  limite <- max(abs(valores), na.rm = TRUE)
+  
+  ### Dibujar el mapa
+  ggplot(mapa) +
+    geom_sf(aes(fill = coeficiente), color = "white", linewidth = 0.3) +
+    geom_sf_text(
+      aes(label = ifelse(
+        is.na(coeficiente),
+        "N/A",
+        round(coeficiente, 2)
+      )),
+      size = 4,
+      fontface = "bold",
+      color = "black"
+    ) +
+    scale_fill_gradient2(
+      low = "#2166AC",
+      mid = "white",
+      high = "#B2182B",
+      midpoint = 0,
+      limits = c(-limite, limite),
+      name = leyenda
+    ) +
+    labs(title = titulo) +
+    theme_void() +
+    theme(
+      plot.title = element_text(face = "bold", hjust = 0.5),
+      legend.position = c(0.1, 0.8)
+    )
+}
 
 
-plot_mapa_proporciones <- function(columna_ccaa, proporciones, titulo, leyenda) {
+
+
+plot_mapa_proporciones <- function(columna_ccaa, frecuencia_afirmativo, frecuencia_absoluta, proporciones, titulo, leyenda) {
   
   ### Mapa de España
   ccaa <- mapSpain::esp_get_ccaa() # Obtener geometrías de las CCAA
@@ -82,12 +144,13 @@ plot_mapa_proporciones <- function(columna_ccaa, proporciones, titulo, leyenda) 
   
   porcentajes <- data.frame(
     comunidad = lista,
-    porcentaje = proporciones
+    porcentaje = proporciones,
+    frecuencia_si = frecuencia_afirmativo,
+    frecuencia_total = frecuencia_absoluta
   )
   
   
-  print(porcentajes)
-  
+
   
   mapa <- ccaa %>%
     left_join(porcentajes, by = c("ine.ccaa.name" = "comunidad"))
@@ -102,8 +165,11 @@ plot_mapa_proporciones <- function(columna_ccaa, proporciones, titulo, leyenda) 
       aes(label = ifelse(
         is.na(porcentaje),
         "N/A",
-        paste0(round(porcentaje, 1), "%")
-      )),
+        paste0(
+          frecuencia_si, " / ", frecuencia_total,"\n(",
+          round(porcentaje, 1), "%)"
+          
+        )      )),
       size = 4,
       fontface = "bold",
       color = "black"
@@ -400,54 +466,6 @@ plot_barSimple <- function (columna, colores, titulo, labelX, leyenda) {
 
 
 
-### Plot diagrama de barras (nominal grouped by nominal)
-
-plot_barGroup <- function (columna_nominal, columna_grupal, colores, titulo, labelX, leyenda) {
-  dataset <- data.frame(
-    columna_nominal,
-    columna_grupal)
-  
-  
-  dataset <- dataset %>%
-    mutate(
-      columna_nominal = factor(columna_nominal),
-      columna_grupal = factor(columna_grupal)
-    ) %>%
-    count(columna_nominal, columna_grupal) %>%
-    complete(
-      columna_nominal,
-      columna_grupal,
-      fill = list(n = 0)
-    )
-  
-  
-  ggplot(
-    data = dataset,
-    mapping = aes(
-      x = columna_nominal,
-      y = n,
-      fill = columna_grupal
-    )
-  ) +
-    geom_col(position = position_dodge(preserve = "single")) +
-    scale_x_discrete(drop = FALSE) +
-    scale_fill_manual(
-      values = colores,
-      drop = FALSE
-    ) +
-    labs(
-      title = titulo,
-      x = labelX,
-      y = "Cantidad",
-      fill = leyenda
-    ) +
-    theme(
-      plot.title = element_text(size = 18, face = "bold", hjust = 0.5),
-      axis.text = element_text(size = 14),
-      axis.title = element_text(size = 16)
-    )
-}
-
 
 
 ### Plot como los valores de una var numerica van aumentando en el tiempo
@@ -558,6 +576,60 @@ plot_funcion_exponencial <- function(base, labX, labY) {
 } 
 
 ######## UNUSED ###############
+
+
+
+### Plot diagrama de barras (nominal grouped by nominal)
+
+plot_barGroup <- function (columna_nominal, columna_grupal, colores, titulo, labelX, leyenda) {
+  dataset <- data.frame(
+    columna_nominal,
+    columna_grupal)
+  
+  
+  dataset <- dataset %>%
+    mutate(
+      columna_nominal = factor(columna_nominal),
+      columna_grupal = factor(columna_grupal)
+    ) %>%
+    count(columna_nominal, columna_grupal) %>%
+    complete(
+      columna_nominal,
+      columna_grupal,
+      fill = list(n = 0)
+    )
+  
+  
+  ggplot(
+    data = dataset,
+    mapping = aes(
+      x = columna_nominal,
+      y = n,
+      fill = columna_grupal
+    )
+  ) +
+    geom_col(position = position_dodge(preserve = "single")) +
+    scale_x_discrete(drop = FALSE) +
+    scale_fill_manual(
+      values = colores,
+      drop = FALSE
+    ) +
+    labs(
+      title = titulo,
+      x = labelX,
+      y = "Cantidad",
+      fill = leyenda
+    ) +
+    theme(
+      plot.title = element_text(size = 18, face = "bold", hjust = 0.5),
+      axis.text = element_text(size = 14),
+      axis.title = element_text(size = 16)
+    )
+}
+
+
+
+
 
 
 ### Plot forestchart 
