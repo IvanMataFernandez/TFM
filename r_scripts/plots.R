@@ -30,7 +30,8 @@ plot_mapa <- function(columna_ccaa, titulo, leyenda) {
   names(frec) <- c("ccaa", "cant")
   
   ### Calcular porcentajes sobre el total
-  frec$porcentaje <- frec$cant / sum(frec$cant) * 100
+  total <- sum(frec$cant) 
+  frec$porcentaje <- frec$cant / total * 100
   
   ### Unir con geometrías
   mapa <- ccaa |>
@@ -47,7 +48,7 @@ plot_mapa <- function(columna_ccaa, titulo, leyenda) {
       aes(label = ifelse(
         is.na(porcentaje),
         "N/A",
-        paste0(cant,"\n( ",round(porcentaje, 1), "% )")
+        paste0(cant,"/",total,"\n( ",round(porcentaje, 1), "% )")
       )),
       size = 4,
       fontface = "bold",
@@ -435,8 +436,8 @@ plot_barSimple <- function (columna, colores, titulo, labelX, leyenda) {
       
       plot <- plot + theme(
       text = element_text(size = 9),
-      plot.title = element_text(size = 11),
-      axis.title = element_text(size = 8),
+      plot.title = element_text(size = 18),
+      axis.title = element_text(size = 14),
       axis.text = element_text(size = 7)
       ) + geom_text(
         stat = "count",
@@ -491,7 +492,7 @@ plot_2D <- function (columna_numerico, titulo, labelY) {
       values = c("TRUE" = "#2A9D8F", "FALSE" = "#E76F51"),
       labels = c("TRUE" = "Positiva", "FALSE" = "Negativa"),
       name = "f(x)"
-    ) + labs(title = titulo, x = "Instancias", y = labelY) +   theme_minimal(base_size = 13) +
+    ) + labs(title = titulo, x = "Instancias acumuladas", y = labelY) +   theme_minimal(base_size = 13) +
     theme(
       plot.title = element_text(size = 18, face = "bold", hjust = 0.5),
       axis.text = element_text(size = 14),
@@ -510,6 +511,7 @@ plot_box <- function (columna_nominal, columna_numerico, titulo, labelX, labelY,
     columna_nominal,
     columna_numerico
   ) 
+  
   
   if (mostrar_instancias) {
     # ver los valores de las instancias
@@ -545,7 +547,7 @@ plot_box <- function (columna_nominal, columna_numerico, titulo, labelX, labelY,
 }
 
 
-plot_funcion_exponencial <- function(base, labX, labY) {
+plot_funcionExponencial <- function(base, labX, labY) {
   eje_x <- seq(0, 100, by = 0.1)
   eje_y <- base^eje_x
   
@@ -574,6 +576,97 @@ plot_funcion_exponencial <- function(base, labX, labY) {
   
   
 } 
+
+
+### Plot histograma
+
+plot_hist <- function (columna_numerico, n_breaks, titulo, labelX, labelY, colores) {
+  
+  formato_numero <- function(x) {
+    ifelse(
+      abs(x) >= 1e6,
+      paste0(format(round(x / 1e6, 2), trim = TRUE,
+                    decimal.mark = ","), "M"),
+      ifelse(
+        abs(x) >= 1e3,
+        paste0(format(round(x / 1e3, 2), trim = TRUE,
+                      decimal.mark = ","), "K"),
+        as.character(x)
+      )
+    )
+  }
+  
+  
+  h <- hist(columna_numerico, breaks = n_breaks, plot = FALSE)
+  
+  # Crear dataframe
+  df <- data.frame(
+    intervalo = factor(
+      which(h$counts > 0),
+      labels = paste0(
+        formato_numero(head(h$breaks, -1)[h$counts > 0]),
+        "-",
+        formato_numero(tail(h$breaks, -1)[h$counts > 0])
+      )
+    ),
+    frecuencia = h$counts[h$counts > 0]
+  )
+  
+  df$posicion <- seq_len(nrow(df))
+  
+  
+  ggplot(df, aes(
+    x = posicion,
+    y = frecuencia,
+    fill = frecuencia
+  )) +
+    
+    geom_col(
+      colour = "black",
+      width = 1
+    ) +
+    
+    scale_fill_gradientn(
+      colours = rev(colores),
+      name = "Frecuencia"
+    ) +
+    
+    geom_line(
+      aes(group = 1),
+      colour = "red",
+      linewidth = 1
+    ) +
+    
+    scale_x_continuous(
+      breaks = df$posicion,
+      labels = as.character(df$intervalo)
+    ) +
+    
+    labs(
+      title = titulo,
+      x = labelX,
+      y = labelY
+    ) +
+    
+    theme_minimal() +
+    
+    theme(
+      plot.title = element_text(size = 18, face = "bold", hjust = 0.5),
+      legend.position = "none",
+      axis.text = element_text(size = 14),
+      axis.title = element_text(size = 16),
+      axis.text.x = element_text(
+        angle = 45,
+        hjust = 1
+      )
+    )
+}
+
+
+
+
+
+
 
 ######## UNUSED ###############
 
@@ -719,29 +812,6 @@ plot_heatmap <- function (columna_nominal1, columna_nominal2, columna_numerico, 
   
 }
 
-### Plot histograma
-
-plot_hist <- function (columna_numerico, titulo, labelX, labelY, rangos, colores) {
-  dataset <- data.frame(
-    columna_numerico) 
-  
-  
-  ggplot(data = dataset, mapping = aes(x = columna_numerico)) +  geom_histogram(
-    breaks = rangos,
-    fill = colores,
-    color = "black"
-  ) +
-    scale_x_continuous(
-      breaks = rangos,
-      limits = range(rangos)
-    ) + labs(title = titulo, x = labelX, y = labelY) +
-    theme_minimal(base_size = 13)  +
-    theme(
-      plot.title = element_text(face = "bold", hjust = 0.5),
-      legend.position = "none"
-    )
-  
-}
 
 ##################################################################################
 ###################################### MAIN ######################################

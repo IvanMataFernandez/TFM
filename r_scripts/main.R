@@ -7,7 +7,6 @@ source("r_scripts/Data_importer.R")
 df_empresas <- importar_df_empresas()
 view(df_empresas)
 
-# Overview de los datos
 
 
 colores2 <- c("#1B4965", "#CAE9FF")
@@ -20,6 +19,10 @@ colores20 <- c("#264653", "#287271", "#2A9D8F", "#52B69A", "#76C893", "#99D98C",
 
 colores_arbol <- c("#F08080", "#F77F00", "#2A9D8F", "#277DA1")
 
+
+# Overview de los datos
+
+
   #Año fundacion
   plot_barSimple(df_empresas$Año_Fundacion, colores6, "Año de fundación de startup", "Año", "...")
   
@@ -28,21 +31,21 @@ colores_arbol <- c("#F08080", "#F77F00", "#2A9D8F", "#277DA1")
    #CA
   plot_mapa(df_empresas$CA, "Nº Empresas por comunidad autónoma", "Nº\nEmpresas")
   
+  
+  plot_mapa_proporciones(proporciones$comunidad, proporciones$frecuencia_SI, proporciones$frecuencia_total, proporciones$porcentaje_SI, "Proporción de start-ups adquiridas por comunidad autónoma", "Porcentaje\nadquiridas")
+  
+  
   table(df_empresas$CA)
 
   #Industria
-  plot_barSimple(df_empresas$Industria_Secundaria, colores20, "Industria secundaria (Primaria es Software)", "Industria", "Industria")
+  plot_barSimple(df_empresas$Industria_Secundaria, colores20, "Industria cliente", "Industria", "Industria")
 
   table(df_empresas$Industria_Secundaria)
   
-  #Empleados
-  datos <- data.frame(df_empresas$Empleados)
-  plot_2D (datos[[1]], "Cantidad de empleados en empresas", "Nº empleados")
+  #Empleados 
   
-  datos <- datos %>%
-    filter(df_empresas.Empleados <= 150)
-  
-  plot_2D (datos[[1]], "Cantidad de empleados en empresas\n(Filtrado Nº empleados < 150)", "Nº empleados")
+  plot_hist(df_empresas$Empleados, 200, "Histograma de nº de empleados", "Nº empleados", "Cantidad de empresas", colores2)
+
   estadisticos_cuantitativo(df_empresas$Empleados)
   
 
@@ -67,46 +70,29 @@ colores_arbol <- c("#F08080", "#F77F00", "#2A9D8F", "#277DA1")
   table(df_empresas$Es_Spinout)
   
   
-   #Valoracion
-  datos <- data.frame(df_empresas$Valoracion)
-  plot_2D (datos[[1]], "Valoración de empresas", "Valoración (€)")
-  
-  datos <- datos %>%
-    filter(df_empresas.Valoracion <= 50000000)
-  
-  plot_2D (datos[[1]], "Valoración de empresas\n(Filtrado Valoración < 50M €)", "Valoración (€)")
+   #Valoracion 
+  plot_hist(df_empresas$Valoracion, 200, "Histograma de la valoración económica", "Valoración económica (€)", "Cantidad de empresas", colores2)
   
   estadisticos_cuantitativo(df_empresas$Valoracion)
   
   
   
-  #Ingresos
-  datos <- data.frame(df_empresas$Ingresos)
-  plot_2D (datos[[1]], "Ingresos de empresas", "Ingresos (€)")
-  
-  datos <- datos %>%
-    filter(df_empresas.Ingresos <= 8000000)
-  
-  plot_2D (datos[[1]], "Ingresos de empresas\n(Filtrado Ingresos < 8M €)", "Ingresos (€)")
+  #Ingresos 
+  plot_hist(df_empresas$Ingresos, 100, "Histograma de ingresos", "Ingresos (€)", "Cantidad de empresas", colores2)
   
   estadisticos_cuantitativo(df_empresas$Ingresos)
   
-  # Financiacion
-  datos <- data.frame(df_empresas$Financiacion)
-  plot_2D (datos[[1]], "Financiación de empresas en equity", "Financiación total (€)")
-  
-  datos <- datos %>%
-    filter(df_empresas.Financiacion <= 10000000)
-  
-  plot_2D (datos[[1]], "Financiación de empresas en equity\n(Filtrado Financiación < 10M €)", "Financiación total (€)")
+  # Financiacion 
+  plot_hist(df_empresas$Financiacion, 200, "Histograma de financiación", "Financiación (€)", "Cantidad de empresas", colores2)
   
   estadisticos_cuantitativo(df_empresas$Financiacion)  
   
 
-  # Num Rondas
+  # Num Rondas 
   plot_2D (df_empresas$Rondas_De_Financiacion, "Cantidad de rondas de financiación en empresas", "Nº de rondas")
   
   estadisticos_cuantitativo(df_empresas$Rondas_De_Financiacion)  
+  table(df_empresas$Rondas_De_Financiacion)
   
   # Fundador_En_Serie
   plot_pie(df_empresas$Fundador_En_Serie, "En Serie", colores2, "Al menos un fundador de la empresa fundó anteriormente") 
@@ -174,6 +160,7 @@ datos <- data.frame(df_empresas$Valoracion, df_empresas$Financiacion)
     nombres,
     ave(nombres, nombres, FUN = seq_along)
   )
+  
   realizar_Kmeans(datos, nombres, 2, "Clústering de empresas según financiación total (€) y valoración (€) | k = 2") 
   
   # Kmeans quitando la primera empresa que sesga la muestra
@@ -241,22 +228,7 @@ datos <- data.frame(df_empresas$Valoracion, df_empresas$Ingresos)
   
   
 
-# H4: Las empresas con mayor madurez empresarial y/o financiera presentan una mayor valoración económica.
-  # (Si la documentacion es muy larga, quitar esta hipotesis pq es la mas redundante)
-  
-  # Kruskal/ANOVA por cada par
-#  analisis_comparativo(df_empresas$Valoracion, df_empresas$Madurez_Financiera)
-#  analisis_comparativo(df_empresas$Valoracion, df_empresas$Madurez_Empresarial)
 
-  #box plot
-#  plot_box(df_empresas$Madurez_Financiera, df_empresas$Valoracion, 
-#           "Valoracion económica vs. Madurez financiera", "Madurez financiera", "Valoracion (€)", colores4, TRUE)
-  
-#  plot_box(df_empresas$Madurez_Empresarial, df_empresas$Valoracion, 
-#           "Valoracion económica vs. Madurez empresarial", "Madurez empresarial", "Valoracion (€)", colores3, TRUE)
-
-  
-  
   
 # H4: Características empresariales (empleados, spinout, acquired) afecta a la madurez financiera 
 
@@ -267,7 +239,7 @@ datos <- data.frame(df_empresas$Madurez_Financiera, df_empresas$Empleados, df_em
   realizar_regresion_lineal(datos, FALSE)
   
   
-  plot_funcion_exponencial(1.02411, "Diferencia en empleados", "Bonus de probabilidad")
+  plot_funcionExponencial(1.02411, "Diferencia en empleados", "Bonus de probabilidad")
     
   
   # scatterplot + heatmap
@@ -333,61 +305,14 @@ datos <- data.frame(df_empresas$Financiacion, df_empresas$Rondas_De_Financiacion
   
   
   
-# H7: La formación tecnológica, fundador en serie y edad de los fundadores está asociada con la financiacion
 
-#  datos <- data.frame(df_empresas$Financiacion, df_empresas$Fundador_En_Serie, df_empresas$Fundador_Edad, df_empresas$Fundador_Estudios, df_empresas$Fundador_IT_o_Tech) 
+  
+# H6: La formación tecnológica, fundador en serie y edad de los fundadores está asociada con la madurez financiacion
+  
+  
+datos <- data.frame(df_empresas$Madurez_Financiera, df_empresas$Fundador_En_Serie, df_empresas$Fundador_Edad, df_empresas$Fundador_Estudios) 
 
-# datos
-  # regresion lineal
-  
-#  realizar_regresion_lineal(datos, TRUE)
-#  realizar_regresion_lineal(datos, FALSE)
-
-  #Kruskal/ANOVA/t-test.. por cada par
-  
-#  analisis_comparativo(datos[[1]], datos[[2]])
-  #  analisis_comparativo(datos[[1]], datos[[3]])
-  #  analisis_comparativo(datos[[1]], datos[[4]]) #
-  
-  #  analisis_comparativo(datos[[1]], datos[[5]]) #
-
-  # Quitar outliers en plots
-  # plot_box(datos[[2]], datos[[1]], 
-  #          "Boxplot: Valoracion vs Financiación", "x", "y", colores2, TRUE)
-#  plot_box(datos[[3]], datos[[1]], 
-  #           "Boxplot: Valoracion vs Financiación", "x", "y", colores3, TRUE)
-  #  plot_box(datos[[4]], datos[[1]], 
-  #           "Boxplot: Valoracion vs Financiación", "x", "y", colores3, TRUE)
-  #  plot_box(datos[[5]], datos[[1]], 
-  #          "Boxplot: Valoracion vs Financiación", "x", "y", colores2, TRUE)
-
-  #  datos <- datos %>%
-  #    filter(df_empresas.Financiacion <= 200000000)
-  
-  #  analisis_comparativo(datos[[1]], datos[[2]])
-  #analisis_comparativo(datos[[1]], datos[[3]])
-  #analisis_comparativo(datos[[1]], datos[[4]]) #
-  
-  # analisis_comparativo(datos[[1]], datos[[5]]) #
-  
-  
-  
-  #plot_box(datos[[2]], datos[[1]], 
-  #         "Boxplot: Valoracion vs Madurez Financiera", "x", "y", colores2, FALSE)
-  #plot_box(datos[[3]], datos[[1]], 
-  #         "Boxplot: Valoracion vs Madurez Financiera", "x", "y", colores3, FALSE)
-  #plot_box(datos[[4]], datos[[1]], 
-  #         "Boxplot: Valoracion vs Madurez Financiera", "x", "y", colores3, FALSE)
-  #plot_box(datos[[5]], datos[[1]], 
-  #         "Boxplot: Valoracion vs Madurez Financiera", "x", "y", colores2, FALSE)
-  
-  
-  # H6: La formación tecnológica, fundador en serie y edad de los fundadores está asociada con la madurez financiacion
-  
-  
-  datos <- data.frame(df_empresas$Madurez_Financiera, df_empresas$Fundador_En_Serie, df_empresas$Fundador_Edad, df_empresas$Fundador_Estudios) 
-
-  names(datos) <- c("Madurez financiera", "Algún fundador en serie", "Edad del fundador más mayor", "Estudios de fundadores")
+names(datos) <- c("Madurez financiera", "Algún fundador en serie", "Edad del fundador más mayor", "Estudios de fundadores")
 
     # chi cuadrada
   realizar_chicuadrada(datos[1],datos[2]) 
@@ -481,56 +406,39 @@ datos <- data.frame(df_empresas$Financiacion, df_empresas$Rondas_De_Financiacion
     )
   
 
-  proporciones
 
   plot_mapa_proporciones(proporciones$comunidad, proporciones$frecuencia_SI, proporciones$frecuencia_total, proporciones$porcentaje_SI, "Proporción de start-ups adquiridas por comunidad autónoma", "Porcentaje\nadquiridas")
   plot_pie(df_empresas$Fue_Adquirido, "Adquirida", colores2, "Adquisición de empresas") 
   
   
-  
-# H9: Los sectores de actividad y localidades están correlacionados
-
-#datos <- data.frame(df_empresas$Industria_Secundaria, df_empresas$CA) 
-#names(datos) <- c("Industria", "Comunidad autónoma")
-
-
-  #chi cuadrada
- # realizar_chicuadrada(datos[1],datos[2])
-  
-  # heatmap
- # plot_heatmapNominal(datos[[1]], datos[[2]], rev(colores5), "Correlación entre subindustria y comunidad autónoma", "Subindustria", "Comunidad autónoma") 
-  
-
-  
-  
-  
-  
-  
 
 # H9: Existen diferencias en la financiación entre comunidades autónomas o sectores.
 datos <- data.frame(df_empresas$Financiacion, df_empresas$CA) 
+
 names(datos) <- c("Financiacion", "CA")
+
 datos$CA <- ifelse(
   datos$CA %in% c("MADRID", "CATALUÑA", "EUSKADI", "VALENCIA"),
   as.character(datos$CA),
   "Otros"
 )
+
 datos <- datos %>%
   filter(CA != "Otros")
 
-analisis_comparativo(datos$Financiacion, datos$CA)
+  analisis_comparativo(datos$Financiacion, datos$CA)
 
 
 
 datos <- datos[-(1:3),]
 
-plot_box(datos$CA, datos$Financiacion, 
+  plot_box(datos$CA, datos$Financiacion, 
          "Boxplot: Financiación vs. Madurez Empresarial\n(Filtrado por Madurez Financiera <= Series B) ", "Madurez empresarial", "Financiación total (€)", colores5, TRUE)
 
 
 datos <- data.frame(df_empresas$Financiacion, df_empresas$Industria_Secundaria) 
 names(datos) <- c("Financiacion", "Industria_Secundaria")
-datos
+
 datos$Industria_Secundaria <- ifelse(
   datos$Industria_Secundaria %in% c("FINTECH", "HEALTH", "MARKETING", "MEDIA", "TRANSP."),
   as.character(datos$Industria_Secundaria),
@@ -549,12 +457,13 @@ datos <- datos %>%
     TRUE ~ as.character(Industria_Secundaria)
   ))
 
-datos
-  # KURKAL / ANOVA
-analisis_comparativo(datos$Financiacion, datos$Industria_Secundaria)
-plot_box(datos$Industria_Secundaria, datos$Financiacion, 
-         "Boxplot: Financiación vs. Sector ", "Sector", "Financiación total (€)", colores5, TRUE)
 
+  # KURKAL / ANOVA
+  analisis_comparativo(datos$Financiacion, datos$Industria_Secundaria)
+  
+  plot_box(datos$Industria_Secundaria, datos$Financiacion, 
+           "Boxplot: Financiación vs. Sector ", "Sector", "Financiación total (€)", colores5, TRUE)
+  
 
 
   # regresion lineal
@@ -564,6 +473,90 @@ plot_box(datos$Industria_Secundaria, datos$Financiacion,
 
 
 
+################### HIPOTESIS NO USADAS ########################
+
+
+
+# H4: Las empresas con mayor madurez empresarial y/o financiera presentan una mayor valoración económica.
+# (Si la documentacion es muy larga, quitar esta hipotesis pq es la mas redundante)
+
+# Kruskal/ANOVA por cada par
+#  analisis_comparativo(df_empresas$Valoracion, df_empresas$Madurez_Financiera)
+#  analisis_comparativo(df_empresas$Valoracion, df_empresas$Madurez_Empresarial)
+
+#box plot
+#  plot_box(df_empresas$Madurez_Financiera, df_empresas$Valoracion, 
+#           "Valoracion económica vs. Madurez financiera", "Madurez financiera", "Valoracion (€)", colores4, TRUE)
+
+#  plot_box(df_empresas$Madurez_Empresarial, df_empresas$Valoracion, 
+#           "Valoracion económica vs. Madurez empresarial", "Madurez empresarial", "Valoracion (€)", colores3, TRUE)
+
+
+
+
+# H7: La formación tecnológica, fundador en serie y edad de los fundadores está asociada con la financiacion
+
+#  datos <- data.frame(df_empresas$Financiacion, df_empresas$Fundador_En_Serie, df_empresas$Fundador_Edad, df_empresas$Fundador_Estudios, df_empresas$Fundador_IT_o_Tech) 
+
+# datos
+# regresion lineal
+
+#  realizar_regresion_lineal(datos, TRUE)
+#  realizar_regresion_lineal(datos, FALSE)
+
+#Kruskal/ANOVA/t-test.. por cada par
+
+#  analisis_comparativo(datos[[1]], datos[[2]])
+#  analisis_comparativo(datos[[1]], datos[[3]])
+#  analisis_comparativo(datos[[1]], datos[[4]]) #
+
+#  analisis_comparativo(datos[[1]], datos[[5]]) #
+
+# Quitar outliers en plots
+# plot_box(datos[[2]], datos[[1]], 
+#          "Boxplot: Valoracion vs Financiación", "x", "y", colores2, TRUE)
+#  plot_box(datos[[3]], datos[[1]], 
+#           "Boxplot: Valoracion vs Financiación", "x", "y", colores3, TRUE)
+#  plot_box(datos[[4]], datos[[1]], 
+#           "Boxplot: Valoracion vs Financiación", "x", "y", colores3, TRUE)
+#  plot_box(datos[[5]], datos[[1]], 
+#          "Boxplot: Valoracion vs Financiación", "x", "y", colores2, TRUE)
+
+#  datos <- datos %>%
+#    filter(df_empresas.Financiacion <= 200000000)
+
+#  analisis_comparativo(datos[[1]], datos[[2]])
+#analisis_comparativo(datos[[1]], datos[[3]])
+#analisis_comparativo(datos[[1]], datos[[4]]) #
+
+# analisis_comparativo(datos[[1]], datos[[5]]) #
+
+
+
+#plot_box(datos[[2]], datos[[1]], 
+#         "Boxplot: Valoracion vs Madurez Financiera", "x", "y", colores2, FALSE)
+#plot_box(datos[[3]], datos[[1]], 
+#         "Boxplot: Valoracion vs Madurez Financiera", "x", "y", colores3, FALSE)
+#plot_box(datos[[4]], datos[[1]], 
+#         "Boxplot: Valoracion vs Madurez Financiera", "x", "y", colores3, FALSE)
+#plot_box(datos[[5]], datos[[1]], 
+#         "Boxplot: Valoracion vs Madurez Financiera", "x", "y", colores2, FALSE)
+
+
+
+
+
+# H9: Los sectores de actividad y localidades están correlacionados
+
+#datos <- data.frame(df_empresas$Industria_Secundaria, df_empresas$CA) 
+#names(datos) <- c("Industria", "Comunidad autónoma")
+
+
+#chi cuadrada
+# realizar_chicuadrada(datos[1],datos[2])
+
+# heatmap
+# plot_heatmapNominal(datos[[1]], datos[[2]], rev(colores5), "Correlación entre subindustria y comunidad autónoma", "Subindustria", "Comunidad autónoma") 
 
 
 
@@ -573,35 +566,6 @@ plot_box(datos$Industria_Secundaria, datos$Financiacion,
 
 
 
-
-
-
-
-
-
-num_estudio = 2
-
-switch(num_estudio-1,
-       
-       {test()}, # 0
-       {test()}, # 1
-       {test()}, # 2
-       {test()}, # 3
-       {test()}, # 4
-       {test()}, # 5
-       {test()}, # 6
-       {test()}, # 7
-       
-       stop("No reconocido")
-       
-    
-)
-
-
-
-test <- function() {
-  print("HOLA MUBNDI")
-}
 
 
 
