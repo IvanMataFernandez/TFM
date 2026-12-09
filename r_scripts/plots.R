@@ -206,9 +206,11 @@ plot_pie <- function(columna_nominal, label_leyenda, colores, titulo) {
     geom_text(
       aes(label = paste0(
         group, "\n",
-        round(value / sum(value) * 100, 1), "% (", value, ")"
+        round(value / sum(value) * 100, 1),"% (", value, ")"
       )),
       position = position_stack(vjust = 0.5),
+      hjust = 0.1,
+      vjust = 0.1,
       color = "black",
       fontface = "bold",
       size = 6
