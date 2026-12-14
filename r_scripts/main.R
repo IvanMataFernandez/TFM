@@ -31,10 +31,6 @@ colores_arbol <- c("#F08080", "#F77F00", "#2A9D8F", "#277DA1")
    #CA
   plot_mapa(df_empresas$CA, "Nº Empresas por comunidad autónoma", "Nº\nEmpresas")
   
-  
-  plot_mapa_proporciones(proporciones$comunidad, proporciones$frecuencia_SI, proporciones$frecuencia_total, proporciones$porcentaje_SI, "Proporción de start-ups adquiridas por comunidad autónoma", "Porcentaje\nadquiridas")
-  
-  
   table(df_empresas$CA)
 
   #Industria
@@ -381,8 +377,7 @@ names(datos) <- c("Madurez financiera", "Algún fundador en serie", "Edad del fu
   
   # mapa geografico
   proporciones <- plot_heatmapNominal(df_empresas$CA, df_empresas$Fue_Adquirido, rev(colores5), "Correlación entre madurez empresarial y ser adquirido", "Madurez empresarial", "Fue adquirido") 
-  
-  
+
   proporciones <- proporciones %>%
     select(col1, col2, frecuencia) %>%
     pivot_wider(
@@ -557,15 +552,6 @@ datos <- datos %>%
 
 # heatmap
 # plot_heatmapNominal(datos[[1]], datos[[2]], rev(colores5), "Correlación entre subindustria y comunidad autónoma", "Subindustria", "Comunidad autónoma") 
-
-
-
-
-
-
-
-
-
 
 
 

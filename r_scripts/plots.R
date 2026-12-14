@@ -242,7 +242,6 @@ plot_heatmapNominal <- function (columna_nominal1, columna_nominal2, colores, ti
     group_by(col1) %>%
     mutate(
       porcentaje = frecuencia / sum(frecuencia) * 100,
-      frecuencia_normalizada = frecuencia / max(frecuencia)
     ) %>%
     ungroup()
 
